@@ -1058,9 +1058,9 @@ html&gt;body{padding:0}&lt;/style&gt;
         &lt;button class=&quot;accent-swatch&quot; type=&quot;button&quot; data-accent=&quot;pink&quot; style=&quot;--swatch:#FF67AD&quot; aria-label=&quot;ピンク&quot; aria-pressed=&quot;false&quot;&gt;&lt;/button&gt;
         &lt;button class=&quot;accent-swatch&quot; type=&quot;button&quot; data-accent=&quot;purple&quot; style=&quot;--swatch:#914FF8&quot; aria-label=&quot;パープル&quot; aria-pressed=&quot;true&quot;&gt;&lt;/button&gt;
         &lt;span class=&quot;color-divider&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
-        &lt;button class=&quot;accent-swatch&quot; type=&quot;button&quot; data-accent=&quot;success&quot; style=&quot;--swatch:#2F8F68&quot; aria-label=&quot;Success&quot; aria-pressed=&quot;false&quot;&gt;&lt;/button&gt;
-        &lt;button class=&quot;accent-swatch&quot; type=&quot;button&quot; data-accent=&quot;danger&quot; style=&quot;--swatch:#C14F46&quot; aria-label=&quot;Danger&quot; aria-pressed=&quot;false&quot;&gt;&lt;/button&gt;
-        &lt;button class=&quot;accent-swatch&quot; type=&quot;button&quot; data-accent=&quot;duplicate&quot; style=&quot;--swatch:#4D81EF&quot; aria-label=&quot;複製などのブルー&quot; aria-pressed=&quot;false&quot;&gt;&lt;/button&gt;
+        &lt;button class=&quot;accent-swatch&quot; type=&quot;button&quot; data-accent=&quot;success&quot;  aria-label=&quot;Success&quot; aria-pressed=&quot;false&quot;&gt;&lt;/button&gt;
+        &lt;button class=&quot;accent-swatch&quot; type=&quot;button&quot; data-accent=&quot;danger&quot;  aria-label=&quot;Danger&quot; aria-pressed=&quot;false&quot;&gt;&lt;/button&gt;
+        &lt;button class=&quot;accent-swatch&quot; type=&quot;button&quot; data-accent=&quot;duplicate&quot;  aria-label=&quot;複製などのブルー&quot; aria-pressed=&quot;false&quot;&gt;&lt;/button&gt;
       &lt;/div&gt;
     &lt;/div&gt;
     &lt;div class=&quot;control-set&quot;&gt;
@@ -1710,7 +1710,8 @@ html&gt;body{padding:0}&lt;/style&gt;
   --y-ui-accent: #8d4af5;
   --y-ui-success: #1d9a67;
   --y-ui-danger: #d94040;
-  --y-ui-info: #3478d4;
+  --y-ui-info: #4d81ef;
+  --y-ui-main-face-hover-brightness: 98%;
   --y-ui-font: inherit;
   --y-ui-duration: 130ms;
 }
@@ -1727,6 +1728,8 @@ html&gt;body{padding:0}&lt;/style&gt;
 }
 
 :where([data-y-ui-theme=&quot;dark&quot;]) {
+  --y-ui-info: #3478d4;
+  --y-ui-main-face-hover-brightness: 90%;
   --y-ui-surface: #171717;
   --y-ui-text: #f5f5f5;
   --y-ui-muted: #b5b5b5;
@@ -2114,13 +2117,13 @@ html&gt;body{padding:0}&lt;/style&gt;
 [data-y-ui-theme=&quot;light&quot;] .y-ui-button[data-y-ui-visual-rank=&quot;1&quot;]:hover:not(:disabled),
 [data-y-ui-theme=&quot;light&quot;] .y-ui-button[data-y-ui-visual-rank=&quot;2&quot;]:hover:not(:disabled),
 [data-y-ui-theme=&quot;light&quot;] .y-ui-button[data-y-ui-visual-rank=&quot;3&quot;]:hover:not(:disabled) {
-  filter: brightness(0.98);
+  filter: brightness(var(--y-ui-main-face-hover-brightness));
 }
 
 [data-y-ui-theme=&quot;dark&quot;] .y-ui-button[data-y-ui-visual-rank=&quot;auto&quot;]:not([data-y-ui-color=&quot;neutral&quot;]):hover:not(:disabled),
 [data-y-ui-theme=&quot;dark&quot;] .y-ui-button[data-y-ui-visual-rank=&quot;1&quot;]:not([data-y-ui-color=&quot;neutral&quot;]):hover:not(:disabled),
 [data-y-ui-theme=&quot;dark&quot;] .y-ui-button[data-y-ui-visual-rank=&quot;2&quot;]:not([data-y-ui-color=&quot;neutral&quot;]):hover:not(:disabled) {
-  filter: brightness(0.9);
+  filter: brightness(var(--y-ui-main-face-hover-brightness));
 }
 
 .y-ui-button[data-y-ui-visual-rank=&quot;3&quot;][data-y-ui-color=&quot;neutral&quot;]:focus-visible,
@@ -2227,13 +2230,13 @@ html&gt;body{padding:0}&lt;/style&gt;
 [data-y-ui-theme=&quot;light&quot;] .y-ui-button[data-y-ui-visual-rank=&quot;1&quot;].is-y-ui-hovered:not(:disabled),
 [data-y-ui-theme=&quot;light&quot;] .y-ui-button[data-y-ui-visual-rank=&quot;2&quot;].is-y-ui-hovered:not(:disabled),
 [data-y-ui-theme=&quot;light&quot;] .y-ui-button[data-y-ui-visual-rank=&quot;3&quot;].is-y-ui-hovered:not(:disabled) {
-  filter: brightness(0.98);
+  filter: brightness(var(--y-ui-main-face-hover-brightness));
 }
 
 [data-y-ui-theme=&quot;dark&quot;] .y-ui-button[data-y-ui-visual-rank=&quot;auto&quot;]:not([data-y-ui-color=&quot;neutral&quot;]).is-y-ui-hovered:not(:disabled),
 [data-y-ui-theme=&quot;dark&quot;] .y-ui-button[data-y-ui-visual-rank=&quot;1&quot;]:not([data-y-ui-color=&quot;neutral&quot;]).is-y-ui-hovered:not(:disabled),
 [data-y-ui-theme=&quot;dark&quot;] .y-ui-button[data-y-ui-visual-rank=&quot;2&quot;]:not([data-y-ui-color=&quot;neutral&quot;]).is-y-ui-hovered:not(:disabled) {
-  filter: brightness(0.9);
+  filter: brightness(var(--y-ui-main-face-hover-brightness));
 }
 
 [data-y-ui-theme=&quot;light&quot;] .y-ui-button[data-y-ui-visual-rank=&quot;2&quot;]:is(:hover, .is-y-ui-hovered):not(:disabled) {
@@ -3365,11 +3368,11 @@ var yUiPreviewLibrary = (() =&gt; {
   --accent-derived-soft-75-surface: color-mix(in srgb, var(--accent-soft) 75%, var(--surface));
   --accent-derived-surface-94-soft: color-mix(in srgb, var(--surface) 94%, var(--accent-soft));
   --segment-selection-fill-strength: 20%;
-  --success: #2f8f68;
-  --danger: #c14f46;
-  --danger-delete-focus: #C95548;
-  --delete-confirm-bg: #d94b41;
-  --duplicate-action: #4D81EF;
+  --success: var(--y-ui-success);
+  --danger: var(--y-ui-danger);
+  --danger-delete-focus: color-mix(in srgb, var(--y-ui-danger) var(--y-ui-main-face-hover-brightness, 98%), black);
+  --delete-confirm-bg: var(--y-ui-danger);
+  --duplicate-action: var(--y-ui-info);
   --duplicate-action-text: #ffffff;
   --radius-xl: 28px;
   --radius-lg: 20px;
@@ -3523,9 +3526,9 @@ body[data-theme=&quot;dark&quot;] {
   --fold-resize-idle-color: color-mix(in srgb, var(--line) 82%, var(--muted));
   --step-insert-label-mask-bg: var(--surface);
   --switch-track-off: #3b3b3b;
-  --danger-delete-focus: #C95548;
-  --delete-confirm-bg: #d94b41;
-  --duplicate-action: #7FA7FF;
+  --danger-delete-focus: color-mix(in srgb, var(--y-ui-danger) var(--y-ui-main-face-hover-brightness, 98%), black);
+  --delete-confirm-bg: var(--y-ui-danger);
+  --duplicate-action: var(--y-ui-info);
   --duplicate-action-text: #071326;
   --tab-active-surface: #000000;
   --header-surface-shadow: none;
@@ -9490,7 +9493,7 @@ body[data-edit-mode=&quot;off&quot;] .check-item {
   flex: 0 0 auto;
   font-size: 14px;
   line-height: 1;
-  color: #2f8f68;
+  color: var(--y-ui-success);
   opacity: 0;
   transform: scale(0.9);
   transition:
@@ -14269,11 +14272,25 @@ const ACCENT_THEME_CSS_PROPERTIES = {
     installButtonPressAnimation,
   } = library;
   const styleTemplate = document.getElementById(&quot;mastep-exact-app-style&quot;);
-  const previewSemanticPrimaryTokens = {
-    success: {light:&quot;#2F8F68&quot;,dark:&quot;#2F8F68&quot;},
-    danger: {light:&quot;#C14F46&quot;,dark:&quot;#C14F46&quot;},
-    duplicate: {light:&quot;#4D81EF&quot;,dark:&quot;#7FA7FF&quot;}
-  };
+  // Extract the synced library theme tokens, not a second palette.
+  const semanticProbe = document.createElement(&quot;div&quot;);
+  semanticProbe.hidden = true;
+  document.body.append(semanticProbe);
+  const semanticShadow = semanticProbe.attachShadow({mode:&quot;open&quot;});
+  semanticShadow.append(document.getElementById(&quot;y-ui-preview-buttons&quot;).content.cloneNode(true));
+  const semanticSample = document.createElement(&quot;div&quot;);
+  semanticShadow.append(semanticSample);
+  const previewSemanticPrimaryTokens = {success:{},danger:{},duplicate:{}};
+  for (const themeKey of [&quot;light&quot;,&quot;dark&quot;]) {
+    semanticSample.dataset.yUiTheme = themeKey;
+    const tokens = getComputedStyle(semanticSample);
+    for (const [key,token] of Object.entries({success:&quot;success&quot;,danger:&quot;danger&quot;,duplicate:&quot;info&quot;})) {
+      const value = tokens.getPropertyValue(`--y-ui-${token}`).trim();
+      if (!/^#[0-9a-f]{6}$/i.test(value)) throw new Error(`Missing semantic color: ${token} (${themeKey})`);
+      previewSemanticPrimaryTokens[key][themeKey] = value;
+    }
+  }
+  semanticProbe.remove();
   for (const [accentKey, themeTokens] of Object.entries(previewSemanticPrimaryTokens)) {
     for (const themeKey of [&quot;light&quot;,&quot;dark&quot;]) {
       ACCENT_PRIMARY_TOKENS[themeKey][accentKey] = themeTokens[themeKey];
@@ -14460,9 +14477,9 @@ const ACCENT_THEME_CSS_PROPERTIES = {
     applyAccentPalette(body,palette);
     body.style.setProperty(&quot;--y-ui-accent&quot;,palette.accent);
     body.style.setProperty(&quot;--y-ui-accent-soft&quot;,palette.accentSoft);
-    body.style.setProperty(&quot;--y-ui-success&quot;,&quot;var(--success)&quot;);
-    body.style.setProperty(&quot;--y-ui-danger&quot;,&quot;var(--danger)&quot;);
-    body.style.setProperty(&quot;--y-ui-info&quot;,&quot;var(--info, #3478d4)&quot;);
+    body.style.setProperty(&quot;--y-ui-success&quot;,previewSemanticPrimaryTokens.success[theme]);
+    body.style.setProperty(&quot;--y-ui-danger&quot;,previewSemanticPrimaryTokens.danger[theme]);
+    body.style.setProperty(&quot;--y-ui-info&quot;,previewSemanticPrimaryTokens.duplicate[theme]);
     body.style.setProperty(&quot;--y-ui-surface&quot;,&quot;var(--surface)&quot;);
     body.style.setProperty(&quot;--y-ui-text&quot;,&quot;var(--text)&quot;);
     body.style.setProperty(&quot;--y-ui-line&quot;,&quot;var(--line)&quot;);
@@ -14882,7 +14899,11 @@ const ACCENT_THEME_CSS_PROPERTIES = {
     const theme = displayTheme();
     const accent = displayAccent();
     root.dataset.previewTheme = theme;
-    root.querySelectorAll(&quot;.accent-swatch&quot;).forEach(button =&gt; button.setAttribute(&quot;aria-pressed&quot;,button.dataset.accent === selectedAccent ? &quot;true&quot; : &quot;false&quot;));
+    root.querySelectorAll(&quot;.accent-swatch&quot;).forEach(button =&gt; {
+      button.setAttribute(&quot;aria-pressed&quot;,button.dataset.accent === selectedAccent ? &quot;true&quot; : &quot;false&quot;);
+      const semanticColor = previewSemanticPrimaryTokens[button.dataset.accent]?.[theme];
+      if (semanticColor) button.style.setProperty(&quot;--swatch&quot;,semanticColor);
+    });
     const selectedPalette = getAccentPalette(accent,theme);
     syncAccent({theme,palette:selectedPalette});
     if (themeControlBody) {
