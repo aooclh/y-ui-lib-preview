@@ -1472,6 +1472,37 @@ html&gt;body{padding:0}&lt;/style&gt;
   background: var(--y-ui-tab-control-hover);
 }
 &lt;/style&gt;&lt;/template&gt;
+    &lt;template id=&quot;y-ui-preview-tooltip&quot;&gt;&lt;style&gt;
+.y-ui-tooltip {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: var(--y-ui-tooltip-z-index, 10000);
+  pointer-events: none;
+  box-sizing: border-box;
+  width: max-content;
+  overflow: hidden;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  font: inherit;
+  font-size: var(--y-ui-tooltip-font-size, 12px);
+  line-height: var(--y-ui-tooltip-line-height, 1.5);
+  padding: var(--y-ui-tooltip-padding, 5px 9px);
+  border: var(--y-ui-tooltip-border, 1px solid var(--y-ui-line, #e1e7ee));
+  border-radius: var(--y-ui-tooltip-radius, 6px);
+  background: var(--y-ui-tooltip-background, var(--y-ui-surface, #fff));
+  color: var(--y-ui-tooltip-color, var(--y-ui-text, #18212e));
+  box-shadow: var(--y-ui-tooltip-shadow, 0 3px 12px rgb(0 0 0 / 16%));
+}
+
+.y-ui-tooltip[data-y-ui-theme=&quot;dark&quot;] {
+  background: var(--y-ui-tooltip-background, var(--y-ui-surface, #171717));
+  color: var(--y-ui-tooltip-color, var(--y-ui-text, #f5f5f5));
+  border: var(--y-ui-tooltip-border, 1px solid var(--y-ui-line, #3a3a3a));
+}
+
+.y-ui-tooltip[data-preserve] { white-space: break-spaces; }
+.y-ui-tooltip * { pointer-events: none; }
+&lt;/style&gt;&lt;/template&gt;
     &lt;template id=&quot;y-ui-preview-segmented-control&quot;&gt;&lt;style&gt;
 /* maStep&#x27;s current 34px settings segmented control, kept as a standalone primitive. */
 :where([data-y-ui-theme]) {
@@ -2448,6 +2479,7 @@ var yUiPreviewLibrary = (() =&gt; {
     createTabBarChip: () =&gt; createTabBarChip,
     createTextButton: () =&gt; createTextButton,
     createToggle: () =&gt; createToggle,
+    createTooltip: () =&gt; createTooltip,
     installButtonPressAnimation: () =&gt; installButtonPressAnimation,
     installToggleDrag: () =&gt; installToggleDrag,
     normalizeButtonOptions: () =&gt; normalizeButtonOptions,
@@ -2725,8 +2757,8 @@ var yUiPreviewLibrary = (() =&gt; {
       };
       input.setPointerCapture(event.pointerId);
     });
-    function position(event, active) {
-      return Math.min(active.travel, Math.max(0, active.start + (event.clientX - active.x) * active.direction));
+    function position2(event, active2) {
+      return Math.min(active2.travel, Math.max(0, active2.start + (event.clientX - active2.x) * active2.direction));
     }
     root.addEventListener(&quot;pointermove&quot;, (event) =&gt; {
       if (gesture?.id !== event.pointerId) return;
@@ -2734,23 +2766,23 @@ var yUiPreviewLibrary = (() =&gt; {
       gesture.moved ||= Math.max(delta, Math.abs(event.clientY - gesture.y)) &gt;= 4;
       if (!gesture.dragging &amp;&amp; delta &lt; 4) return;
       gesture.dragging = true;
-      const offset = position(event, gesture);
+      const offset = position2(event, gesture);
       gesture.toggle.style.setProperty(&quot;--y-ui-toggle-drag-offset&quot;, `${offset * gesture.direction}px`);
       gesture.toggle.style.setProperty(&quot;--y-ui-toggle-drag-fill&quot;, `${offset / gesture.travel * 100}%`);
       gesture.toggle.classList.add(&quot;y-ui-toggle--dragging&quot;);
     });
     function finish(event) {
       if (gesture?.id !== event.pointerId) return;
-      const active = gesture;
+      const active2 = gesture;
       gesture = null;
-      suppressClick = active.moved;
-      if (!active.dragging) return;
-      active.toggle.classList.remove(&quot;y-ui-toggle--dragging&quot;);
-      active.toggle.style.removeProperty(&quot;--y-ui-toggle-drag-offset&quot;);
-      active.toggle.style.removeProperty(&quot;--y-ui-toggle-drag-fill&quot;);
-      const checked = position(event, active) &gt;= active.travel / 2;
-      if (event.type === &quot;pointerup&quot; &amp;&amp; active.input.matches(&quot;:enabled&quot;) &amp;&amp; active.input.checked !== checked) {
-        active.input.click();
+      suppressClick = active2.moved;
+      if (!active2.dragging) return;
+      active2.toggle.classList.remove(&quot;y-ui-toggle--dragging&quot;);
+      active2.toggle.style.removeProperty(&quot;--y-ui-toggle-drag-offset&quot;);
+      active2.toggle.style.removeProperty(&quot;--y-ui-toggle-drag-fill&quot;);
+      const checked = position2(event, active2) &gt;= active2.travel / 2;
+      if (event.type === &quot;pointerup&quot; &amp;&amp; active2.input.matches(&quot;:enabled&quot;) &amp;&amp; active2.input.checked !== checked) {
+        active2.input.click();
       }
     }
     for (const type of [&quot;pointerup&quot;, &quot;pointercancel&quot;, &quot;lostpointercapture&quot;]) {
@@ -2908,7 +2940,7 @@ var yUiPreviewLibrary = (() =&gt; {
     const origin = control.getBoundingClientRect()[edge];
     const inset = vertical ? control.clientTop : control.clientLeft;
     const span = (box) =&gt; vertical ? box.height : box.width;
-    const position = (item) =&gt; {
+    const position2 = (item) =&gt; {
       if (fill) control.style.setProperty(&quot;--y-ui-drag-fill&quot;, fill(item));
       const box = measure?.(item) ?? item.getBoundingClientRect();
       const start = measure ? box[edge] : box[edge] - origin - inset;
@@ -2924,7 +2956,7 @@ var yUiPreviewLibrary = (() =&gt; {
       }
     }
     if (!control.classList.contains(&quot;y-ui-drag-indicator-active&quot;)) {
-      position(control.querySelector(`${selector}[aria-selected=&quot;true&quot;], ${selector}[aria-pressed=&quot;true&quot;]`) ?? button);
+      position2(control.querySelector(`${selector}[aria-selected=&quot;true&quot;], ${selector}[aria-pressed=&quot;true&quot;]`) ?? button);
       control.classList.add(&quot;y-ui-drag-indicator-active&quot;);
       void control.offsetWidth;
     }
@@ -2933,7 +2965,7 @@ var yUiPreviewLibrary = (() =&gt; {
       previous?.classList.remove(&quot;y-ui-drag-target&quot;);
       button.classList.add(&quot;y-ui-drag-target&quot;);
     }
-    position(button);
+    position2(button);
   }
   function readSegmentedControlIndicatorPosition(control) {
     const style = getComputedStyle(control, &quot;::before&quot;);
@@ -2960,7 +2992,7 @@ var yUiPreviewLibrary = (() =&gt; {
       pseudoElement: &quot;::before&quot;
     }));
   }
-  function bindSegmentedControlFocusFrame(control, { selector, position }) {
+  function bindSegmentedControlFocusFrame(control, { selector, position: position2 }) {
     const doc = control.ownerDocument;
     const frame = doc.createElement(&quot;span&quot;);
     frame.className = &quot;y-ui-segment-frame&quot;;
@@ -2972,7 +3004,7 @@ var yUiPreviewLibrary = (() =&gt; {
       const target = doc.activeElement;
       const visible = keyboard &amp;&amp; control.contains(target) &amp;&amp; target.matches(`${selector}`) &amp;&amp; target.matches(&quot;:focus-visible&quot;);
       frame.hidden = !visible;
-      if (visible) position(target, frame);
+      if (visible) position2(target, frame);
     }
     doc.addEventListener(&quot;pointerdown&quot;, () =&gt; {
       keyboard = false;
@@ -3130,8 +3162,8 @@ var yUiPreviewLibrary = (() =&gt; {
     if (chip.childElementCount !== stackSize) {
       const children = Array.from({ length: stackSize }, (_, index) =&gt; {
         const layer = chip.ownerDocument.createElement(&quot;span&quot;);
-        const position = index === stackSize - 1 ? &quot;front&quot; : index === 0 ? &quot;back&quot; : &quot;middle&quot;;
-        layer.className = `y-ui-tab-bar__chip-layer is-${position}`;
+        const position2 = index === stackSize - 1 ? &quot;front&quot; : index === 0 ? &quot;back&quot; : &quot;middle&quot;;
+        layer.className = `y-ui-tab-bar__chip-layer is-${position2}`;
         return layer;
       });
       chip.replaceChildren(...children);
@@ -3169,10 +3201,10 @@ var yUiPreviewLibrary = (() =&gt; {
     if (!tabs.some((tab) =&gt; tab.dataset.yUiTabId === nextId)) return false;
     const previousId = tabBar.dataset.yUiActiveTabId ?? &quot;&quot;;
     tabs.forEach((tab) =&gt; {
-      const active = tab.dataset.yUiTabId === nextId;
-      tab.classList.toggle(&quot;is-active&quot;, active);
-      tab.setAttribute(&quot;aria-selected&quot;, active ? &quot;true&quot; : &quot;false&quot;);
-      tab.tabIndex = active ? 0 : -1;
+      const active2 = tab.dataset.yUiTabId === nextId;
+      tab.classList.toggle(&quot;is-active&quot;, active2);
+      tab.setAttribute(&quot;aria-selected&quot;, active2 ? &quot;true&quot; : &quot;false&quot;);
+      tab.tabIndex = active2 ? 0 : -1;
     });
     tabBar.dataset.yUiActiveTabId = nextId;
     if (emit &amp;&amp; previousId !== nextId) {
@@ -3261,9 +3293,183 @@ var yUiPreviewLibrary = (() =&gt; {
     row.append(input, text);
     return row;
   }
+
+  // src/tooltip.js
+  var tokens = [
+    &quot;--y-ui-surface&quot;,
+    &quot;--y-ui-text&quot;,
+    &quot;--y-ui-line&quot;,
+    ...[
+      &quot;background&quot;,
+      &quot;color&quot;,
+      &quot;border&quot;,
+      &quot;shadow&quot;,
+      &quot;radius&quot;,
+      &quot;padding&quot;,
+      &quot;font-size&quot;,
+      &quot;line-height&quot;,
+      &quot;z-index&quot;
+    ].map((name) =&gt; &quot;--y-ui-tooltip-&quot; + name)
+  ];
+  var active = /* @__PURE__ */ new WeakMap();
+  var serial = 0;
+  function position(element, anchor, viewport, placement, gap, maxWidth, maxHeight) {
+    const x = viewport.offsetLeft ?? 0;
+    const y = viewport.offsetTop ?? 0;
+    const width = viewport.width ?? viewport.innerWidth;
+    const height = viewport.height ?? viewport.innerHeight;
+    const margin = 4;
+    const left = x + margin, right = x + width - margin;
+    const top = y + margin, bottom = y + height - margin;
+    const rect = anchor.getBoundingClientRect();
+    const style = element.style;
+    style.maxWidth = Math.max(0, Math.min(maxWidth, right - left)) + &quot;px&quot;;
+    style.maxHeight = Math.max(0, Math.min(maxHeight, bottom - top)) + &quot;px&quot;;
+    const box = element.getBoundingClientRect();
+    const space = {
+      top: rect.top - top,
+      bottom: bottom - rect.bottom,
+      left: rect.left - left,
+      right: right - rect.right
+    };
+    const opposite = { top: &quot;bottom&quot;, bottom: &quot;top&quot;, left: &quot;right&quot;, right: &quot;left&quot; }[placement];
+    const vertical = placement === &quot;top&quot; || placement === &quot;bottom&quot;;
+    const size = vertical ? box.height : box.width;
+    const side = space[placement] &lt; size + gap &amp;&amp; space[opposite] &gt; space[placement] ? opposite : placement;
+    let dx = (rect.left + rect.right - box.width) / 2;
+    let dy = (rect.top + rect.bottom - box.height) / 2;
+    if (side === &quot;top&quot;) dy = rect.top - gap - box.height;
+    if (side === &quot;bottom&quot;) dy = rect.bottom + gap;
+    if (side === &quot;left&quot;) dx = rect.left - gap - box.width;
+    if (side === &quot;right&quot;) dx = rect.right + gap;
+    style.left = Math.max(left, Math.min(dx, right - box.width)) + &quot;px&quot;;
+    style.top = Math.max(top, Math.min(dy, bottom - box.height)) + &quot;px&quot;;
+    element.dataset.placement = side;
+  }
+  function createTooltip(target, {
+    content = &quot;&quot;,
+    anchor = target,
+    placement = &quot;top&quot;,
+    delay = 0,
+    gap = 6,
+    maxWidth = 360,
+    maxHeight = 240,
+    preserveWhitespace = false
+  } = {}) {
+    const doc = target.ownerDocument;
+    const win = doc.defaultView;
+    const element = doc.createElement(&quot;div&quot;);
+    element.className = &quot;y-ui-tooltip&quot;;
+    element.setAttribute(&quot;role&quot;, &quot;tooltip&quot;);
+    do {
+      element.id = &quot;y-ui-tooltip-&quot; + ++serial;
+    } while (doc.getElementById(element.id));
+    if (preserveWhitespace) element.dataset.preserve = &quot;&quot;;
+    const lifetime = new win.AbortController();
+    let session, timer, previous, described;
+    let hovered = false, focused = false;
+    const connected = () =&gt; target.isConnected &amp;&amp; anchor.isConnected;
+    const observer = new win.MutationObserver(() =&gt; {
+      if (!connected()) {
+        hovered = focused = false;
+        hide();
+      }
+    });
+    function hide() {
+      if (!session) return;
+      session.abort();
+      session = null;
+      active.delete(doc);
+      win.clearTimeout(timer);
+      observer.disconnect();
+      element.remove();
+      if (described !== void 0) {
+        const current = target.getAttribute(&quot;aria-describedby&quot;);
+        const value = current === described ? previous : current?.split(/\s+/).filter((id) =&gt; id !== element.id).join(&quot; &quot;) || null;
+        if (value === null) target.removeAttribute(&quot;aria-describedby&quot;);
+        else target.setAttribute(&quot;aria-describedby&quot;, value);
+        described = void 0;
+      }
+    }
+    function render() {
+      const style = win.getComputedStyle(target);
+      element.dataset.yUiTheme = target.closest(&quot;[data-y-ui-theme]&quot;)?.dataset.yUiTheme ?? &quot;light&quot;;
+      for (const name of tokens) {
+        element.style.setProperty(name, style.getPropertyValue(name));
+      }
+      element.style.fontFamily = style.fontFamily;
+      element.replaceChildren(content instanceof win.Node ? content.cloneNode(true) : String(content));
+      if (!element.isConnected) {
+        doc.body.append(element);
+        previous = target.getAttribute(&quot;aria-describedby&quot;);
+        described = previous ? previous + &quot; &quot; + element.id : element.id;
+        target.setAttribute(&quot;aria-describedby&quot;, described);
+      }
+      position(element, anchor, win.visualViewport ?? win, placement, gap, maxWidth, maxHeight);
+    }
+    function show(wait = 0) {
+      if (lifetime.signal.aborted || !connected()) return;
+      if (session &amp;&amp; element.isConnected) return render();
+      active.get(doc)?.();
+      active.set(doc, hide);
+      session = new win.AbortController();
+      const { signal } = session;
+      doc.addEventListener(&quot;keydown&quot;, (event) =&gt; {
+        if (event.key === &quot;Escape&quot;) hide();
+      }, { signal, capture: true });
+      for (const viewport of [win, win.visualViewport]) {
+        viewport?.addEventListener(&quot;scroll&quot;, hide, { signal, capture: true });
+        viewport?.addEventListener(&quot;resize&quot;, hide, { signal });
+      }
+      observer.observe(doc, { childList: true, subtree: true });
+      if (wait &gt; 0) timer = win.setTimeout(() =&gt; connected() ? render() : hide(), wait);
+      else render();
+    }
+    const options = { signal: lifetime.signal };
+    target.addEventListener(&quot;mouseenter&quot;, () =&gt; {
+      hovered = true;
+      show(delay);
+    }, options);
+    target.addEventListener(&quot;mouseleave&quot;, () =&gt; {
+      hovered = false;
+      if (!focused) hide();
+    }, options);
+    target.addEventListener(&quot;focus&quot;, () =&gt; {
+      focused = true;
+      show();
+    }, options);
+    target.addEventListener(&quot;blur&quot;, () =&gt; {
+      focused = false;
+      if (!hovered) hide();
+    }, options);
+    return {
+      element,
+      show,
+      hide,
+      update(value) {
+        content = value;
+        if (element.isConnected) render();
+      },
+      destroy() {
+        hide();
+        lifetime.abort();
+      }
+    };
+  }
   return __toCommonJS(index_exports);
 })();
 &lt;/script&gt;
+    &lt;article class=&quot;navigation-preview&quot;&gt;
+      &lt;h3&gt;Tooltip&lt;/h3&gt;
+      &lt;p&gt;ホバーまたは Tab で表示、Esc で閉じます。画面端では表示方向が切り替わります。&lt;/p&gt;
+      &lt;div class=&quot;navigation-preview-stage&quot; data-tooltip-demo style=&quot;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px&quot;&gt;
+        &lt;button type=&quot;button&quot;&gt;左端&lt;/button&gt;
+        &lt;button type=&quot;button&quot;&gt;長文&lt;/button&gt;
+        &lt;button type=&quot;button&quot;&gt;空白と改行&lt;/button&gt;
+        &lt;button type=&quot;button&quot;&gt;装飾&lt;/button&gt;
+        &lt;button type=&quot;button&quot;&gt;右端&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/article&gt;
     &lt;div class=&quot;navigation-gallery&quot;&gt;
       &lt;article class=&quot;navigation-preview&quot;&gt;
         &lt;h3&gt;ドキュメントタブバー&lt;/h3&gt;
@@ -14260,6 +14466,23 @@ const ACCENT_THEME_CSS_PROPERTIES = {
       target.append(stylesheet);
     }
   };
+  addPreviewStyles(document.head,&quot;tooltip&quot;);
+  const mark = document.createElement(&quot;strong&quot;);
+  mark.textContent = &quot;✓ 保存しました&quot;;
+  const examples = [
+    { placement: &quot;left&quot;, content: &quot;前の項目を表示します&quot; },
+    { content: &quot;長い識別子の例\n&quot; + &quot;sample_&quot;.repeat(20), delay: 200 },
+    { content: &quot;  A   B\n  1   2&quot;, preserveWhitespace: true },
+    { content: mark, placement: &quot;bottom&quot; },
+    { placement: &quot;right&quot;, content: &quot;次の項目を表示します&quot; },
+  ];
+  const demoTips = Array.from(root.querySelectorAll(&quot;[data-tooltip-demo] button&quot;), (button, index) =&gt; {
+    return library.createTooltip(button, examples[index]);
+  });
+  window.addEventListener(&quot;message&quot;, event =&gt; {
+    if (event.source === parent &amp;&amp; event.data === &quot;dismiss-preview-tooltip&quot;)
+      demoTips.forEach(tip =&gt; tip.hide());
+  });
   addPreviewStyles(document.head,&quot;tab-bar&quot;);
   addPreviewStyles(document.head,&quot;segmented-control&quot;);
   const {
@@ -15196,5 +15419,11 @@ const ACCENT_THEME_CSS_PROPERTIES = {
 &lt;/body&gt;
 &lt;/html&gt;
 "></iframe>
+<script>
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape")
+    document.querySelector("iframe").contentWindow.postMessage("dismiss-preview-tooltip", "*");
+});
+</script>
 </body>
 </html>
